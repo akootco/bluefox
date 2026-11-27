@@ -3,6 +3,7 @@ package co.akoot.plugins.bluefox.util
 import co.akoot.plugins.bluefox.BlueFox
 import co.akoot.plugins.bluefox.api.economy.Market.round
 import co.akoot.plugins.bluefox.extensions.mix
+import co.akoot.plugins.bluefox.extensions.shift
 import co.akoot.plugins.bluefox.extensions.username
 import co.akoot.plugins.bluefox.util.ColorUtil.randomColor
 import co.akoot.plugins.bluefox.util.Text.Companion.asString
@@ -78,6 +79,8 @@ object Color {
         Calendar.DECEMBER -> December
         else -> White
     }
+
+    val Discord = TextColor.color(0x5865f2)
 }
 
 fun Component.tint(color: TextColor?, intensity: Double = 0.5): Component {
@@ -497,10 +500,10 @@ fun String.parse(tint: TextColor? = null, tintIntensity: Double = 0.5): Componen
 
 private fun applyColorCode(token: Token.ColorCode, state: FormatState): FormatState {
     val colors = state.colors.toMutableList()
-    var bold = state.bold;
+    var bold = state.bold
     var italic = state.italic
-    var underline = state.underline;
-    var strike = state.strikethrough;
+    var underline = state.underline
+    var strike = state.strikethrough
     var magic = state.magic
 
     for (code in token.codes.split("+")) {
@@ -511,7 +514,7 @@ private fun applyColorCode(token: Token.ColorCode, state: FormatState): FormatSt
             code in palettes -> colors += palettes[code] ?: emptyList()
             code.matches(Regex(PALETTE_COLOR, RegexOption.IGNORE_CASE)) -> {
                 val m = Regex("""(\w+?)(\d+|[<*^#?>])""").matchEntire(code) ?: continue
-                val name = m.groupValues[1];
+                val name = m.groupValues[1]
                 val modifier = m.groupValues[2]
                 val cols = palettes[name] ?: continue
                 val index = modifier.toIntOrNull()
@@ -604,7 +607,9 @@ private fun resolvePlaceholder(args: List<String>): Component? {
     }
 }
 
-fun color(text: String, vararg colors: TextColor?): TextComponent {
+fun color(text: String, vararg colors: TextColor?): TextComponent = color(text, false, *colors)
+
+fun color(text: String, randomShift: Boolean = false, vararg colors: TextColor?): TextComponent {
 
     if (colors.isEmpty()) return Component.text(text)
     if (colors.size == 1) {
@@ -614,11 +619,16 @@ fun color(text: String, vararg colors: TextColor?): TextComponent {
 
     val noSpaces = text.replace(" ", "")
     val gradient = ColorUtil.getGradient(noSpaces.length, *colors)
+    val shiftedGradient = if (randomShift) {
+        gradient.shift()
+    } else {
+        gradient
+    }
     val component = Component.text()
     var j = 0
     for (c in text) {
         if (c != ' ') {
-            component.append(Component.text(c).color(gradient[j]))
+            component.append(Component.text(c).color(shiftedGradient[j]))
             j++
         } else {
             component.append(Component.text(" "))
