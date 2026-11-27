@@ -23,4 +23,5 @@ val Role.textColors: Pair<TextColor?, TextColor?>
 
 fun Member.hasRole(name: String): Boolean = roles.find { it.name.equals(name, true) } != null
 
-val User.hasTag: Boolean get() = primaryGuild?.idLong == BlueFox.guild?.idLong
+val User.hasGuildTag: Boolean get() = primaryGuild?.idLong == BlueFox.guild?.idLong
+fun User.hasGuildTag(guildId: Long): Boolean = primaryGuild?.idLong == guildId

@@ -242,6 +242,7 @@ fun OfflinePlayer.removeLegacyHome(name: String): Boolean {
 
 fun Player.teleport(legacyWarp: LegacyWarp) = teleport(legacyWarp.location)
 
+val OfflinePlayer.effectiveName: String get() = profile.nickname.ifEmpty { profile.username }
 val OfflinePlayer.username: String get() = (this as? Player)?.name ?: name ?: "Unknown Player"
 val OfflinePlayer.usernamePossessive: String get() = "$username's"
 fun OfflinePlayer.text(kolor: Kolor = Kolor.PLAYER): Text =
