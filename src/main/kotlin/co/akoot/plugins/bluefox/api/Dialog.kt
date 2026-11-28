@@ -315,10 +315,20 @@ class DialogBuilder {
         label: Component,
         action: (Player, DialogResponseView) -> Unit
     ): DialogBuilder {
+        return button(width, label, Component.empty(), action)
+    }
+
+    @JvmName("buttonWithTooltip")
+    fun button(
+        width: Int,
+        label: Component,
+        tooltip: Component,
+        action: (Player, DialogResponseView) -> Unit
+    ): DialogBuilder {
         buttons.add(
             ActionButton.create(
                 label,
-                Component.empty(),
+                tooltip,
                 width,
                 DialogAction.customClick(
                     { view, audience ->
