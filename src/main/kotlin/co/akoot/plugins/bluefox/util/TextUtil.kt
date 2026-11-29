@@ -7,6 +7,7 @@ import co.akoot.plugins.bluefox.extensions.shift
 import co.akoot.plugins.bluefox.extensions.username
 import co.akoot.plugins.bluefox.util.ColorUtil.randomColor
 import co.akoot.plugins.bluefox.util.Text.Companion.asString
+import io.papermc.paper.dialog.Dialog
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
@@ -269,6 +270,8 @@ fun execute(command: String): ClickEvent<ClickEvent.Payload.Text> = ClickEvent.r
 fun suggest(command: String): ClickEvent<ClickEvent.Payload.Text> = ClickEvent.suggestCommand(command)
 fun open(url: String): ClickEvent<ClickEvent.Payload.Text> = ClickEvent.openUrl(url)
 fun copy(text: String): ClickEvent<ClickEvent.Payload.Text> = ClickEvent.copyToClipboard(text)
+fun dialog(dialog: Dialog): ClickEvent<ClickEvent.Payload.Dialog> = ClickEvent.showDialog(dialog)
+fun function(callback: (Audience) -> Unit): ClickEvent<*> = ClickEvent.callback(callback)
 
 private val df = DecimalFormat("#.################")
 
@@ -684,7 +687,8 @@ val String.warning: Component get() = warning(this)
 // Stolen from PaperMC Discord - https://discord.com/channels/289587909051416579/555462289851940864/1318351329839681567
 val String.width: Int
     get() {
-        val parts = replace("(&[\\da-fmnlko])", "$1§§").split("§§")
+        val biggestLine = split("\n").maxByOrNull { it.length } ?: this
+        val parts = biggestLine.replace("(&[\\da-fmnlko])", "$1§§").split("§§")
 
         //The width of this str in pixels.
         var pixel = 0f

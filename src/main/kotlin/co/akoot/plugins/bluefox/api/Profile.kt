@@ -452,4 +452,18 @@ class Profile(val uuid: String, val username: String) {
             stmt.executeUpdate()
         }
     }
+
+    // TODO: Move somewhere else probably
+    fun startExam(exam: String) = data.set("exam.$exam.timeStarted", System.currentTimeMillis())
+    fun finishExam(exam: String) = data.set("exam.$exam.timeEnded", System.currentTimeMillis())
+
+    fun startQuestion(exam: String, question: String) =
+        data.set("exam.$exam.answers.$question.startTime", System.currentTimeMillis())
+
+    fun answer(exam: String, question: String, answer: String?) {
+        data.set("exam.$exam.answers.$question.endTime", System.currentTimeMillis())
+        data.set("exam.$exam.answers.$question.response", answer)
+    }
+
+    fun getAnswer(exam: String, question: String): String? = data.getString("exam.$exam.answers.$question.response")
 }
