@@ -454,8 +454,9 @@ class Profile(val uuid: String, val username: String) {
     }
 
     // TODO: Move somewhere else probably
-    fun startExam(exam: String) = data.set("exam.$exam.timeStarted", System.currentTimeMillis())
-    fun finishExam(exam: String) = data.set("exam.$exam.timeEnded", System.currentTimeMillis())
+    fun clearExam(exam: String) = data.set("exam.$exam", null)
+    fun startExam(exam: String) = data.set("exam.$exam.startTime", System.currentTimeMillis())
+    fun finishExam(exam: String) = data.set("exam.$exam.endTime", System.currentTimeMillis())
 
     fun startQuestion(exam: String, question: String) =
         data.set("exam.$exam.answers.$question.startTime", System.currentTimeMillis())
@@ -466,4 +467,15 @@ class Profile(val uuid: String, val username: String) {
     }
 
     fun getAnswer(exam: String, question: String): String? = data.getString("exam.$exam.answers.$question.response")
+
+    fun getAnswerStartTime(exam: String, question: String): Long? =
+        data.getLong("exam.$exam.answers.$question.startTime")
+
+    fun getAnswerEndTime(exam: String, question: String): Long? = data.getLong("exam.$exam.answers.$question.endTime")
+
+    fun getExamStartTime(exam: String): Long? = data.getLong("exam.$exam.startTime")
+    fun getExamEndTime(exam: String): Long? = data.getLong("exam.$exam.endTime")
+    fun getExamTime(exam: String): Long? = getExamStartTime(exam)?.let { getExamEndTime(exam)?.minus(it) }
+    fun getAnswerTime(exam: String, question: String): Long? =
+        getAnswerStartTime(exam, question)?.let { getAnswerEndTime(exam, question)?.minus(it) }
 }

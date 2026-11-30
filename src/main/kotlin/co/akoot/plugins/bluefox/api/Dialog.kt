@@ -336,7 +336,7 @@ class DialogBuilder {
                             action(audience, view)
                         }
                     },
-                    ClickCallback.Options.builder().build()
+                    ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).build()
                 )
             )
         )
