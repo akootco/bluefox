@@ -3,6 +3,10 @@ package co.akoot.plugins.bluefox.api
 import co.akoot.plugins.bluefox.BlueFox
 import co.akoot.plugins.bluefox.api.delegating.default
 import co.akoot.plugins.bluefox.api.delegating.deserialize
+import co.akoot.plugins.bluefox.events.ExamCompleteEvent
+import co.akoot.plugins.bluefox.events.ExamQuestionAnswerEvent
+import co.akoot.plugins.bluefox.events.ExamQuestionOpenEvent
+import co.akoot.plugins.bluefox.events.ExamStartEvent
 import co.akoot.plugins.bluefox.extensions.mkdirp
 import co.akoot.plugins.bluefox.extensions.touch
 import co.akoot.plugins.bluefox.extensions.username
@@ -455,15 +459,41 @@ class Profile(val uuid: String, val username: String) {
 
     // TODO: Move somewhere else probably
     fun clearExam(exam: String) = data.set("exam.$exam", null)
-    fun startExam(exam: String) = data.set("exam.$exam.startTime", System.currentTimeMillis())
-    fun finishExam(exam: String) = data.set("exam.$exam.endTime", System.currentTimeMillis())
+    fun startExam(exam: String) {
+        val now = System.currentTimeMillis()
+        data.set("exam.$exam.startTime", now)
+        BlueFox.getOfflinePlayer(uuid)?.let { BlueFox.callEvent(ExamStartEvent(it, exam, now)) }
+    }
 
-    fun startQuestion(exam: String, question: String) =
-        data.set("exam.$exam.answers.$question.startTime", System.currentTimeMillis())
+    fun finishExam(exam: String) {
+        val now = System.currentTimeMillis()
+        data.set("exam.$exam.endTime", now)
+        BlueFox.getOfflinePlayer(uuid)
+            ?.let { BlueFox.callEvent(ExamCompleteEvent(it, exam, getExamStartTime(exam), now)) }
+    }
+
+    fun startQuestion(exam: String, question: String) {
+        val now = System.currentTimeMillis()
+        data.set("exam.$exam.answers.$question.startTime", now)
+        BlueFox.getOfflinePlayer(uuid)?.let { BlueFox.callEvent(ExamQuestionOpenEvent(it, exam, question, now)) }
+    }
 
     fun answer(exam: String, question: String, answer: String?) {
-        data.set("exam.$exam.answers.$question.endTime", System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        data.set("exam.$exam.answers.$question.endTime", now)
         data.set("exam.$exam.answers.$question.response", answer)
+        BlueFox.getOfflinePlayer(uuid)?.let {
+            BlueFox.callEvent(
+                ExamQuestionAnswerEvent(
+                    it,
+                    exam,
+                    question,
+                    answer,
+                    getAnswerStartTime(exam, question),
+                    now
+                )
+            )
+        }
     }
 
     fun getAnswer(exam: String, question: String): String? = data.getString("exam.$exam.answers.$question.response")

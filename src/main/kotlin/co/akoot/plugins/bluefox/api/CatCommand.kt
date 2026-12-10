@@ -699,14 +699,7 @@ abstract class CatCommand(
 
     fun CommandContext<CommandSourceStack>.permissionCheck(node: String? = null) = permissionCheck(this, node)
 
-    fun suggest(builder: SuggestionsBuilder, suggestions: List<String>, ignoreCase: Boolean = true) {
-        suggestions.stream()
-            .filter { entry -> entry.startsWith(builder.remaining, ignoreCase) }
-            .forEach(builder::suggest)
-    }
-
-    @JvmName("suggestMutableList")
-    fun suggest(builder: SuggestionsBuilder, suggestions: MutableList<String>, ignoreCase: Boolean = true) {
+    fun suggest(builder: SuggestionsBuilder, suggestions: Collection<String>, ignoreCase: Boolean = true) {
         suggestions.stream()
             .filter { entry -> entry.startsWith(builder.remaining, ignoreCase) }
             .forEach(builder::suggest)
@@ -755,8 +748,8 @@ abstract class CatCommand(
     }
 
     @JvmName("suggestComponent")
-    fun suggest(builder: SuggestionsBuilder, suggestions: Map<String, Component>) {
-        suggestions.filter { entry -> entry.key.startsWith(builder.remainingLowerCase) }
+    fun suggest(builder: SuggestionsBuilder, suggestions: Map<String, Component>, ignoreCase: Boolean = true) {
+        suggestions.filter { entry -> entry.key.startsWith(builder.remaining, ignoreCase) }
             .forEach { (string, component) ->
                 builder.suggest(string, MessageComponentSerializer.message().serialize(component))
             }
@@ -799,5 +792,42 @@ abstract class CatCommand(
 
     infix fun ArgumentBuilder<CommandSourceStack, *>.then(something: () -> ArgumentBuilder<CommandSourceStack, *>): ArgumentBuilder<CommandSourceStack, *> {
         return then(something())
+    }
+
+    fun CommandContext<CommandSourceStack>.getArg(index: Int): String? {
+        val range = nodes.drop(1).getOrNull(index)?.range ?: return null
+        return runCatching { input.substring(range.start, range.end) }.getOrNull()
+    }
+
+    fun CommandContext<CommandSourceStack>.getArg(name: String): String? {
+        val range = nodes.drop(1).find { it.node.name == name }?.range ?: return null
+        return runCatching { input.substring(range.start, range.end) }.getOrNull()
+    }
+
+    fun Collection<String>.asSuggestions(): (ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder) -> Unit =
+        suggestions(this)
+
+    fun Map<String, Component>.asSuggestions(): (ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder) -> Unit =
+        suggestions(this)
+
+    fun suggestions(
+        suggestions: Collection<String>,
+        ignoreCase: Boolean = true
+    ): (ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder) -> Unit = { _, builder ->
+        suggest(builder, suggestions, ignoreCase)
+    }
+
+    fun suggestions(
+        suggestions: Map<String, Component>,
+        ignoreCase: Boolean = true
+    ): (ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder) -> Unit = { _, builder ->
+        suggest(builder, suggestions, ignoreCase)
+    }
+
+    fun contextSuggestions(
+        ignoreCase: Boolean = true,
+        suggestions: (ctx: CommandContext<CommandSourceStack>) -> Collection<String>
+    ): (ctx: CommandContext<CommandSourceStack>, builder: SuggestionsBuilder) -> Unit = { ctx, builder ->
+        suggest(builder, suggestions(ctx), ignoreCase)
     }
 }

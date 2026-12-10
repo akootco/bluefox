@@ -26,6 +26,7 @@ import net.kyori.adventure.text.format.TextColor
 import net.luckperms.api.LuckPerms
 import org.bukkit.*
 import org.bukkit.entity.Player
+import org.bukkit.event.Event
 import org.geysermc.api.Geyser
 import org.geysermc.api.GeyserApiBase
 import org.intellij.lang.annotations.Language
@@ -59,6 +60,10 @@ class BlueFox : FoxPlugin("bluefox") {
 
         val onlinePlayers get() = server.onlinePlayers
         val onlinePlayerNames get() = server.onlinePlayers.map { it.name }
+
+        fun callEvent(event: Event) {
+            Bukkit.getPluginManager().callEvent(event)
+        }
 
         fun getPlayer(name: String, exact: Boolean = false): Player? {
             return if (exact) server.onlinePlayers.find { it.name.equals(name, true) }
