@@ -8,6 +8,7 @@ import co.akoot.plugins.bluefox.api.economy.Market
 import co.akoot.plugins.bluefox.commands.*
 import co.akoot.plugins.bluefox.extensions.legacyName
 import co.akoot.plugins.bluefox.extensions.mightBeUser
+import co.akoot.plugins.bluefox.extensions.profile
 import co.akoot.plugins.bluefox.listeners.BlueFoxListener
 import co.akoot.plugins.bluefox.util.*
 import co.akoot.plugins.bluefox.util.Color
@@ -19,6 +20,7 @@ import net.dv8tion.jda.api.EmbedBuilder
 import net.dv8tion.jda.api.JDA
 import net.dv8tion.jda.api.JDABuilder
 import net.dv8tion.jda.api.entities.Guild
+import net.dv8tion.jda.api.entities.Icon
 import net.dv8tion.jda.api.entities.MessageEmbed
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel
 import net.dv8tion.jda.api.requests.GatewayIntent
@@ -59,7 +61,15 @@ class BlueFox : FoxPlugin("bluefox") {
         val profiles = mutableMapOf<UUID, Profile>()
 
         val onlinePlayers get() = server.onlinePlayers
-        val onlinePlayerNames get() = server.onlinePlayers.map { it.name }
+        val onlinePlayerNames: List<String>
+            get() {
+                val list = mutableListOf<String>()
+                list.addAll(onlinePlayerUsernames)
+                list.addAll(onlinePlayers.mapNotNull { it.profile.alias.takeIf { alias -> alias.isNotBlank() } })
+                onlinePlayers.forEach { list.addAll(it.profile.aliases) }
+                return list
+            }
+        val onlinePlayerUsernames get() = server.onlinePlayers.map { it.name }
 
         fun callEvent(event: Event) {
             Bukkit.getPluginManager().callEvent(event)
@@ -67,7 +77,12 @@ class BlueFox : FoxPlugin("bluefox") {
 
         fun getPlayer(name: String, exact: Boolean = false): Player? {
             return if (exact) server.onlinePlayers.find { it.name.equals(name, true) }
-            else server.onlinePlayers.find { it.name.mightBeUser(name) }
+            else server.onlinePlayers.find {
+                it.name.mightBeUser(name) || it.profile.alias.equals(
+                    name,
+                    true
+                ) || it.profile.aliases.find { alias -> alias.equals(name, true) } != null
+            }
         }
 
         fun getPlayers(playerNames: String, exact: Boolean = false): List<Player> {
@@ -80,6 +95,14 @@ class BlueFox : FoxPlugin("bluefox") {
             return if (exact) cachedOfflinePlayerNames.find { it.equals(name, true) }
                 ?.let { server.getOfflinePlayer(it) }
             else cachedOfflinePlayerNames.find { it.mightBeUser(name) }?.let { server.getOfflinePlayer(it) }
+        }
+
+        fun createPlayerEmoji(player: OfflinePlayer, name: String? = null): Boolean {
+            val username = player.name ?: return false
+            val url = "https://maltsburg.com/head/$username/64"
+            val bytes = IOUtil.getBytes(url) ?: return false
+            guild?.createEmoji(name ?: username.removePrefix("."), Icon.from(bytes))?.apply { queue() } ?: return false
+            return true
         }
 
         fun key(key: String): NamespacedKey {
@@ -467,6 +490,8 @@ class BlueFox : FoxPlugin("bluefox") {
         registerCommand(PaletteCommand(this))
         registerCommand(PalettesCommand(this))
         registerCommand(ChangelogCommand)
+        registerCommand(AliasCommand)
+        registerCommand(AliasesCommand)
 //        registerCommand(TestCommand(this))
     }
 

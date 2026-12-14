@@ -127,9 +127,11 @@ abstract class CatCommand(
     fun getPlayers(
         ctx: CommandContext<CommandSourceStack>,
         argName: String = "players"
-    ): List<Player> {
+    ): List<Player> = try {
         val resolver = ctx.getArgument(argName, PlayerSelectorArgumentResolver::class.java)
         return resolver.resolve(ctx.source)
+    } catch (_: Exception) {
+        return emptyList()
     }
 
     val CommandContext<CommandSourceStack>.players: List<Player> get() = getPlayers(this)
@@ -138,9 +140,11 @@ abstract class CatCommand(
     fun getEntities(
         ctx: CommandContext<CommandSourceStack>,
         argName: String = "entities"
-    ): List<Entity> {
+    ): List<Entity> = try {
         val resolver = ctx.getArgument(argName, EntitySelectorArgumentResolver::class.java)
         return resolver.resolve(ctx.source)
+    } catch (_: Exception) {
+        return emptyList()
     }
 
     val CommandContext<CommandSourceStack>.entities: List<Entity> get() = getEntities(this)

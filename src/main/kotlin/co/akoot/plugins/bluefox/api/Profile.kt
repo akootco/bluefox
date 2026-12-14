@@ -31,6 +31,7 @@ class Profile(val uuid: String, val username: String) {
     val aliases: List<String> by data default listOf()
     fun addAlias(alias: String) = data.append("aliases", alias)
     fun removeAlias(alias: String) = data.remove("aliases", alias)
+    var alias: String by data default ""
 
     val macros: List<String> by data default listOf()
     fun addMacro(macro: String) = data.append("macros", macro)
@@ -157,6 +158,8 @@ class Profile(val uuid: String, val username: String) {
 
     var timeZone: TimeZone by settings deserialize TimeZone::getTimeZone serialize TimeZone::getID default TimeZone.getDefault()
     var pronouns: Pronouns by settings deserialize Pronouns::deserialize serialize Pronouns::serialized default Pronouns.default
+
+    var showIconInDiscord: Boolean by settings default true
 
     var id: Int? = getId() ?: setId()
         set(value) {

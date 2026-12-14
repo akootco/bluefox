@@ -86,7 +86,7 @@ class FoxConfig(val file: File) {
     fun getKeys(path: String? = null): MutableSet<String> {
         if (autoload) load()
         return if (path == null) config.root().keys
-        else config.getConfig(path)?.root()?.keys ?: mutableSetOf()
+        else runCatching { config.getConfig(path)?.root()?.keys ?: mutableSetOf() }.getOrNull() ?: mutableSetOf()
     }
 
     // Generic function for single values

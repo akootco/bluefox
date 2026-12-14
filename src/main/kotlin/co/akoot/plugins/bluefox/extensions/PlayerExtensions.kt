@@ -23,6 +23,8 @@ fun OfflinePlayer.getDataFile(): File {
     return File("world/playerdata/$uniqueId.dat")
 }
 
+val OfflinePlayer.folder: File get() = File("users/$uniqueId")
+val OfflinePlayer.settingsFile: File get() = File("users/$uniqueId/settings.conf")
 val OfflinePlayer.legacyConfigFile: File get() = File("users/$uniqueId.json").touch("{}")
 val OfflinePlayer.configFile: File get() = File("users/$uniqueId.conf").touch("{}")
 val OfflinePlayer.legacyConfig: FoxConfig get() = FoxConfig(legacyConfigFile)

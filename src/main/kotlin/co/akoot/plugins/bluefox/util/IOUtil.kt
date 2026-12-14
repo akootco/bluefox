@@ -61,4 +61,15 @@ object IOUtil {
             }
         }
     }
+
+    fun getBytes(url: String): ByteArray? {
+        return try {
+            URI(url).toURL().openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+            }.getInputStream().readBytes()
+        } catch (_: Exception) {
+            null
+        }
+    }
 }

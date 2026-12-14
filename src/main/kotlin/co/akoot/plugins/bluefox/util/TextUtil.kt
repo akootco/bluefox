@@ -754,3 +754,7 @@ fun rand(vararg values: Pair<String, String>) = values.random()
 
 @JvmName("randComponentPair")
 fun rand(vararg values: Pair<Component, Component>) = values.random()
+
+fun String.splitOnCapitalization(): List<String> =
+    split(Regex("(?=[A-Z])"))
+        .filter(String::isNotBlank)
